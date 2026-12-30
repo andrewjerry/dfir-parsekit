@@ -1,9 +1,9 @@
 # dfir-parsekit
 
 [![CI](https://github.com/andrewjerry/dfir-parsekit/actions/workflows/ci.yml/badge.svg)](https://github.com/andrewjerry/dfir-parsekit/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/dfir-parsekit)](https://www.npmjs.com/package/dfir-parsekit)
+[![Release](https://img.shields.io/github/v/release/andrewjerry/dfir-parsekit)](https://github.com/andrewjerry/dfir-parsekit/releases)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Node 22+](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](https://nodejs.org)
+[![Node 22+](https://img.shields.io/badge/node-22%2B-339933.svg)](package.json)
 
 Zero-dependency TypeScript library for strict DFIR timestamp math, conservative Base64 recognition, and security-focused User-Agent parsing in Node.js and browsers.
 
@@ -32,7 +32,7 @@ const ua = parseUserAgent("sqlmap/1.9.10 (https://example.com)");
 console.log(JSON.stringify({ filetimeIso: presented.absolute.text, base64: decoded, userAgent: ua }, null, 2));
 ```
 
-Verified output (`npm run quickstart`):
+Output from `npm run quickstart`:
 
 ```json
 {
@@ -52,27 +52,23 @@ Verified output (`npm run quickstart`):
 
 A self-contained static browser utility lives in `web/`. Run `npm run build:web` to emit it to `dist-web/` with zero external requests.
 
-## Scope & Non-Goals
+## What It Parses
 
-**Does**
-- Performs 64-bit `BigInt` nanosecond epoch math across Unix, HFS+, Gregorian, WebKit, and Windows FILETIME origins alongside strict RFC 3339 and log timestamp parsing.
-- Decodes Base64/Base64url safely with UTF-8 validation, control-byte rejection, canonical round-trip checks, and bigram plausibility gating for ambient text scanning.
-- Parses User-Agent strings against a bounded, code-reviewed catalog covering browsers, crawlers, automation clients, and offensive scanners (`sqlmap`, `Nikto`, `ffuf`, `gobuster`, `Nuclei`, `Burp Suite`, `TruffleHog`).
+- 64-bit `BigInt` nanosecond epoch math across Unix, HFS+, Gregorian, WebKit, and Windows FILETIME origins alongside strict RFC 3339 and log timestamp parsing.
+- Base64/Base64url decoding with UTF-8 validation, control-byte rejection, canonical round-trip checks, and bigram plausibility gating for ambient text scanning.
+- User-Agent strings matched against a bounded, code-reviewed catalog covering browsers, crawlers, automation clients, and offensive scanners (`sqlmap`, `Nikto`, `ffuf`, `gobuster`, `Nuclei`, `Burp Suite`, `TruffleHog`).
 
-**Does not**
-- Read host clocks, ambient browser timezones, network resources, or external databases; all context must be supplied explicitly by the caller.
-- Guess or silently resolve ambiguous DST gaps/folds, leap seconds, `-00:00` offsets, or conflicting browser/bot/OS User-Agent signals.
-- Execute, evaluate, or trust decoded commands, URLs, JSON payloads, or reflected User-Agent strings.
+All inputs and context must be supplied explicitly. Host clocks, browser timezones, network calls, guessing ambiguous DST gaps/folds or conflicting User-Agent signals, and executing decoded payloads are intentionally left out.
 
 ## Design Notes
 
 - **Fail-closed parsing:** Ambiguous civil times, out-of-range epoch origins outside years `0001..9999`, malformed padding, nonzero unused Base64 bits, and conflicting User-Agent tokens return explicit refusal/ambiguous outcomes rather than falling back to host-dependent `Date.parse` or order-based guessing.
-- **Zero runtime dependencies & bounded inputs:** Enforces strict input byte limits (64 KiB local tools, 16 KiB ambient Base64 and User-Agent inputs, 64 product tokens) to avoid unbounded memory or regex work on untrusted log text.
+- **Bounded inputs:** Enforces strict input byte limits (64 KiB local tools, 16 KiB ambient Base64 and User-Agent inputs, 64 product tokens) to avoid unbounded memory or regex work on untrusted log text.
 - **Subpath tree-shaking:** Exports `.`, `./temporal`, `./base64`, and `./user-agent` with `"sideEffects": false` so browser bundles only pull in the modules they use.
 
 ## Status
 
-Active v0.x — APIs may shift before v1.0.
+Pre-1.0 (`v0.x`). APIs may change before `v1.0`.
 
 ## License
 
