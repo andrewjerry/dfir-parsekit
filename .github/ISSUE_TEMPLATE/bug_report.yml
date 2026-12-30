@@ -1,0 +1,28 @@
+name: Bug Report
+description: Report a parsing defect, false positive, or unexpected refusal.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      description: Provide the minimal input and function call that reproduces the issue.
+      placeholder: |
+        import { parseTemporalCandidate } from "dfir-parsekit/temporal";
+        parseTemporalCandidate({ ... });
+    validations:
+      required: true
+  - type: textarea
+    id: expected-actual
+    attributes:
+      label: Expected vs actual behavior
+      description: State what you expected to be returned and what was actually returned.
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime / OS version
+      placeholder: Node 22.14.0, macOS 15 / Linux x64
+    validations:
+      required: true

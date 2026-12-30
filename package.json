@@ -1,0 +1,69 @@
+{
+  "name": "dfir-parsekit",
+  "version": "0.0.0",
+  "description": "Zero-dependency DFIR timestamp, conservative Base64, and security User-Agent parsing toolkit.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./temporal": {
+      "types": "./dist/entries/temporal.d.ts",
+      "default": "./dist/entries/temporal.js"
+    },
+    "./base64": {
+      "types": "./dist/entries/base64.d.ts",
+      "default": "./dist/entries/base64.js"
+    },
+    "./user-agent": {
+      "types": "./dist/entries/user-agent.d.ts",
+      "default": "./dist/entries/user-agent.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andrewjerry/dfir-parsekit.git"
+  },
+  "homepage": "https://github.com/andrewjerry/dfir-parsekit#readme",
+  "bugs": {
+    "url": "https://github.com/andrewjerry/dfir-parsekit/issues"
+  },
+  "keywords": [
+    "dfir",
+    "timestamp",
+    "filetime",
+    "webkit",
+    "hfs-plus",
+    "base64",
+    "user-agent",
+    "security",
+    "forensics",
+    "zero-dependency"
+  ],
+  "scripts": {
+    "lint": "node scripts/lint.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "build": "tsc -p tsconfig.json",
+    "build:web": "npm run build && node scripts/build-web.mjs",
+    "test": "vitest run",
+    "quickstart": "node examples/quickstart.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

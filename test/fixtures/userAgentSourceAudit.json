@@ -1,0 +1,212 @@
+[
+  {
+    "id": "auditInternetExplorer",
+    "value": "Mozilla/5.0 (Windows NT 6.1; WOW64; Trident/7.0; rv:11.0) like Gecko",
+    "expected": "Internet Explorer 11 on Windows"
+  },
+  {
+    "id": "auditChromium",
+    "value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Ubuntu Chromium/37.0.2062.94 Chrome/37.0.2062.94 Safari/537.36",
+    "expected": "Chromium 37 on Linux"
+  },
+  {
+    "id": "auditSilk",
+    "value": "Mozilla/5.0 (Linux; U; Android 4.0.3; en-us; KFTT Build/IML74K) AppleWebKit/537.36 (KHTML, like Gecko) Silk/3.68 like Chrome/39.0.2171.93 Safari/537.36",
+    "expected": "Silk 3 on Android"
+  },
+  {
+    "id": "auditGoogleapp",
+    "value": "Mozilla/5.0 (iPad; CPU OS 8_4_1 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) GSA/7.0.55539 Mobile/12H321 Safari/600.1.4",
+    "expected": "Google app 7 on iPad"
+  },
+  {
+    "id": "auditYandexBrowser",
+    "value": "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/43.0.2357.124 YaBrowser/15.7.2357.2877 Safari/537.36",
+    "expected": "Yandex Browser 15 on Windows"
+  },
+  {
+    "id": "auditPaleMoon",
+    "value": "Mozilla/5.0 (Windows NT 6.1; WOW64; rv:25.7) Gecko/20150824 Firefox/31.9 PaleMoon/25.7.0",
+    "expected": "Pale Moon 25 on Windows"
+  },
+  {
+    "id": "auditWaterfox",
+    "value": "Mozilla/5.0 (Windows NT 6.1; Win64; x64; rv:40.0) Gecko/20100101 Firefox/40.0.2 Waterfox/40.0.2",
+    "expected": "Waterfox 40 on Windows"
+  },
+  {
+    "id": "auditSeaMonkey",
+    "value": "Mozilla/5.0 (Windows NT 6.1; WOW64; rv:38.0) Gecko/20100101 Firefox/38.0 SeaMonkey/2.35",
+    "expected": "SeaMonkey 2 on Windows"
+  },
+  {
+    "id": "auditIceweasel",
+    "value": "Mozilla/5.0 (X11; Linux x86_64; rv:38.0) Gecko/20100101 Firefox/38.0 Iceweasel/38.2.1",
+    "expected": "Iceweasel 38 on Linux"
+  },
+  {
+    "id": "auditIceDragon",
+    "value": "Mozilla/5.0 (Windows NT 6.1; WOW64; rv:38.0) Gecko/20100101 IceDragon/38.0.5 Firefox/38.0.5",
+    "expected": "IceDragon 38 on Windows"
+  },
+  {
+    "id": "auditMaxthon",
+    "value": "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Maxthon/4.4.6.2000 Chrome/30.0.1599.101 Safari/537.36",
+    "expected": "Maxthon 4 on Windows"
+  },
+  {
+    "id": "auditPuffin",
+    "value": "Mozilla/5.0 (X11; U; Linux x86_64; en-US) AppleWebKit/537.36 (KHTML, like Gecko)  Chrome/30.0.1599.114 Safari/537.36 Puffin/4.5.0IT",
+    "expected": "Puffin 4 on Linux"
+  },
+  {
+    "id": "auditPhantomJS",
+    "value": "Mozilla/5.0 (Unknown; Linux x86_64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.0.0 Safari/538.1",
+    "expected": "PhantomJS 2 on Linux"
+  },
+  {
+    "id": "auditCocCoc",
+    "value": "Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko) coc_coc_browser/50.0.125 Chrome/44.0.2403.125 Safari/537.36",
+    "expected": "Coc Coc 50 on Windows"
+  },
+  {
+    "id": "auditBaiduBrowser",
+    "value": "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/42.0.2311.135 BIDUBrowser/7.6 Safari/537.36",
+    "expected": "Baidu Browser 7 on Windows"
+  },
+  {
+    "id": "auditAOL",
+    "value": "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/37.0.2062.94 AOL/9.7 AOLBuild/4343.4049.US Safari/537.36",
+    "expected": "AOL 9 on Windows"
+  },
+  {
+    "id": "auditFacebookapp",
+    "value": "Mozilla/5.0 (iPad; CPU OS 8_4_1 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) Mobile/12H321 [FBAN/FBIOS;FBAV/38.0.0.6.79;FBBV/14316658;FBDV/iPad4,1;FBMD/iPad;FBSN/iPhone OS;FBSV/8.4.1;FBSS/2; FBCR/;FBID/tablet;FBLC/en_US;FBOP/1]",
+    "expected": "Facebook app 38 on iPad"
+  },
+  {
+    "id": "auditPinterestapp",
+    "value": "Mozilla/5.0 (iPad; CPU OS 8_4_1 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) Mobile/12H321 [Pinterest/iOS]",
+    "expected": "Pinterest app on iPad"
+  },
+  {
+    "id": "auditOverDrive",
+    "value": "Mozilla/5.0 (iPad; CPU OS 8_4_1 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) Mobile/12H321 OverDrive Media Console/3.3.1",
+    "expected": "OverDrive 3 on iPad"
+  },
+  {
+    "id": "auditMSNmediabot",
+    "value": "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/534+ (KHTML, like Gecko) MsnBot-Media /1.0b",
+    "expected": "MSN media bot 1"
+  },
+  {
+    "id": "auditClaudeBot",
+    "value": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+    "expected": "ClaudeBot 1"
+  },
+  {
+    "id": "auditClaudeSearchBot",
+    "value": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-SearchBot/1.0; +claudebot@anthropic.com)",
+    "expected": "Claude-SearchBot 1"
+  },
+  {
+    "id": "auditChatGPTUser",
+    "value": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+    "expected": "ChatGPT-User 1"
+  },
+  {
+    "id": "auditPerplexityBot",
+    "value": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+    "expected": "PerplexityBot 1"
+  },
+  {
+    "id": "auditPerplexityUser",
+    "value": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexitybot)",
+    "expected": "Perplexity-User 1"
+  },
+  {
+    "id": "auditKimiBot",
+    "value": "Mozilla/5.0 (compatible; KimiBot/1.0; +https://kimi.ai/)",
+    "expected": "KimiBot 1"
+  },
+  {
+    "id": "auditMoonshotBot",
+    "value": "Mozilla/5.0 (compatible; MoonshotBot/1.0; +https://kimi.ai/)",
+    "expected": "MoonshotBot 1"
+  },
+  {
+    "id": "auditBravebot",
+    "value": "Mozilla/5.0 (compatible; Bravebot/1.0; +https://brave.com/search/)",
+    "expected": "Bravebot 1"
+  },
+  {
+    "id": "auditDeepSeekBot",
+    "value": "Mozilla/5.0 (compatible; DeepSeekBot/1.0; +https://www.deepseek.com/)",
+    "expected": "DeepSeekBot 1"
+  },
+  {
+    "id": "auditUnifiedPaths",
+    "value": "Mozilla/5.0 (compatible; UnifiedPaths/1.0)",
+    "expected": "UnifiedPaths 1"
+  },
+  {
+    "id": "legacyEdge",
+    "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/42.0.2311.135 Safari/537.36 Edge/12.10240",
+    "expected": "Edge 12 on Windows"
+  },
+  {
+    "id": "windowsPhone",
+    "value": "Mozilla/5.0 (Windows Phone 8.1; ARM; Trident/7.0; Touch; rv:11.0; IEMobile/11.0; NOKIA; Lumia 635) like Gecko",
+    "expected": "Internet Explorer 11 on Windows Phone"
+  },
+  {
+    "id": "ieCompatibility",
+    "value": "Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.1; WOW64; Trident/7.0; SLCC2; .NET CLR 2.0.50727; .NET CLR 3.5.30729; .NET CLR 3.0.30729; Media Center PC 6.0; .NET4.0C; .NET4.0E)",
+    "expected": "Internet Explorer 11 on Windows"
+  },
+  {
+    "id": "sogou",
+    "value": "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/35.0.1916.153 Safari/537.36 SE 2.X MetaSr 1.0",
+    "expected": "Sogou on Windows"
+  },
+  {
+    "id": "theWorld",
+    "value": "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/31.0.1650.63 Safari/537.36 TheWorld 6",
+    "expected": "TheWorld 6 on Windows"
+  },
+  {
+    "id": "operaLegacySpace",
+    "value": "Mozilla/5.0 (Windows NT 5.1; U; en; rv:1.8.1) Gecko/20061208 Firefox/2.0.0 Opera 9.50",
+    "expected": "Opera 9 on Windows"
+  },
+  {
+    "id": "safariComma",
+    "value": "Mozilla/5.0 (iPad; CPU OS 15_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6,2 Mobile/15E148 Safari/604.1",
+    "expected": "Safari 15 on iPad"
+  },
+  {
+    "id": "firefoxOpaqueTail",
+    "value": "Mozilla/5.0 (Windows NT 5.2; rv:29.0) Gecko/20100101 Firefox/29.0 /29.0",
+    "expected": "Firefox 29 on Windows"
+  },
+  {
+    "id": "vivaldi",
+    "value": "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 Vivaldi/8.2.4133.76",
+    "expected": "Vivaldi 8 on Windows"
+  },
+  {
+    "id": "huaweiBrowser",
+    "value": "Mozilla/5.0 (Linux; Android 12; HarmonyOS; BTKR-W09; HMSCore 6.16.4.352; GMSCore 0.3.16.252432) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.5735.196 HuaweiBrowser/17.0.7.302 Safari/537.36",
+    "expected": "Huawei Browser 17 on HarmonyOS"
+  },
+  {
+    "id": "androidStock",
+    "value": "Mozilla/5.0 (Linux; U; Android 2.3.5; en-us; Huawei-U8652 Build/HuaweiU8652B855) AppleWebKit/533.1 (KHTML, like Gecko) Version/4.0 Mobile Safari/533.1",
+    "expected": "Android browser 4 on Android"
+  },
+  {
+    "id": "braveIpad",
+    "value": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Mobile/15E148 Safari/604.1 Brave",
+    "expected": "Brave on iPad"
+  }
+]

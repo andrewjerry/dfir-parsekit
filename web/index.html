@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>dfir-parsekit</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>dfir-parsekit</h1>
+        <p class="subtitle">Local browser-only DFIR timestamp, Base64, and User-Agent parser. Nothing leaves this tab.</p>
+      </header>
+
+      <section class="card" aria-labelledby="temporal-heading">
+        <h2 id="temporal-heading">Timestamp</h2>
+        <div class="row">
+          <label for="temporal-family">Format</label>
+          <select id="temporal-family">
+            <option value="auto">Auto (RFC 3339 / Unix / Log)</option>
+            <option value="rfc3339_instant">RFC 3339 instant</option>
+            <option value="explicit_unix_epoch">Unix epoch</option>
+            <option value="filetime">Windows FILETIME (100ns since 1601)</option>
+            <option value="webkit">WebKit / Chromium (100ns since 1601)</option>
+            <option value="hfs_plus">HFS+ (seconds since 1904)</option>
+            <option value="gregorian">Gregorian (seconds since 0001)</option>
+            <option value="log_timestamp">Log timestamp</option>
+          </select>
+          <label for="temporal-zone">Display zone</label>
+          <input id="temporal-zone" type="text" value="UTC" spellcheck="false" autocomplete="off" />
+        </div>
+        <label class="sr-only" for="temporal-input">Timestamp value</label>
+        <textarea id="temporal-input" rows="2" placeholder="133500000000000000 or 2024-07-01T12:00:00Z" spellcheck="false"></textarea>
+        <pre id="temporal-output" class="output" aria-live="polite">Enter a timestamp above.</pre>
+      </section>
+
+      <section class="card" aria-labelledby="base64-heading">
+        <h2 id="base64-heading">Base64</h2>
+        <label class="sr-only" for="base64-input">Base64 string</label>
+        <textarea id="base64-input" rows="2" placeholder="cG93ZXJzaGVsbC5leGUgLU5vUHJvZmlsZSAtQ29tbWFuZCB3aG9hbWk=" spellcheck="false"></textarea>
+        <pre id="base64-output" class="output" aria-live="polite">Enter a Base64 or Base64url string above.</pre>
+      </section>
+
+      <section class="card" aria-labelledby="ua-heading">
+        <h2 id="ua-heading">User-Agent</h2>
+        <label class="sr-only" for="ua-input">User-Agent string</label>
+        <textarea id="ua-input" rows="2" placeholder="sqlmap/1.9.10" spellcheck="false"></textarea>
+        <pre id="ua-output" class="output" aria-live="polite">Enter a User-Agent string above.</pre>
+      </section>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
