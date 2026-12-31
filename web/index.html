@@ -5,76 +5,123 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
     />
-    <title>dfir-parsekit</title>
+    <meta name="theme-color" content="#f8f8f5" />
+    <meta name="description" content="Convert forensic timestamps, decode Base64, and inspect User-Agent strings locally in your browser." />
+    <title>dfir-parsekit — Andrew Jerry</title>
+    <link rel="icon" href="./aj.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" href="./fonts/archivo.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="./fonts/plex-mono.woff2" type="font/woff2" crossorigin />
+    <link rel="modulepreload" href="./parse.js" />
+    <link rel="modulepreload" href="./lib/temporalLog.js" />
     <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js" blocking="render"></script>
   </head>
   <body>
-    <main class="container">
-      <header class="header">
-        <h1>dfir-parsekit</h1>
-        <p class="subtitle">Local browser-only DFIR timestamp, Base64, and User-Agent parser. Nothing leaves this tab.</p>
-      </header>
+    <a class="skip" href="#input">Skip to input</a>
+    <header>
+      <a class="brand" href="{{home}}" target="_blank" rel="noopener noreferrer" aria-label="Andrew Jerry home">
+        <img src="./aj.svg" width="55" height="33" alt="" />
+      </a>
+      <nav aria-label="Main">
+        <a href="{{home}}#demos" target="_blank" rel="noopener noreferrer">
+          All demos
+          <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12" /></svg>
+        </a>
+        <a href="{{repo}}" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository for dfir-parsekit">
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.26.8-.57v-2.24c-3.34.73-4.04-1.41-4.04-1.41-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.95 0-1.31.47-2.39 1.24-3.23-.12-.31-.53-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.52 11.52 0 0 1 6.02 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.18.77.84 1.24 1.92 1.24 3.23 0 4.63-2.81 5.64-5.48 5.94.43.37.81 1.1.81 2.22v3.3c0 .32.22.68.82.57A12 12 0 0 0 12 .3Z" />
+          </svg>
+          GitHub
+          <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12" /></svg>
+        </a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <p class="eyebrow mono">Digital forensics</p>
+        <h1 translate="no">dfir-parsekit</h1>
+        <p class="lead" id="instructions">Paste timestamps, Base64, or <span>User-Agent</span> strings, one per line.</p>
+        <svg class="wave" viewBox="0 0 400 160" fill="none" stroke="currentColor" aria-hidden="true">
+          <path class="marks" d="M0 6h12M6 0v12M388 6h12M394 0v12M0 154h12M6 148v12M388 154h12M394 148v12" />
+          {{wave}}
+        </svg>
+      </div>
+      <noscript>Enable JavaScript to run the parsers in this tab.</noscript>
+      <div class="toolbar">
+        <div class="presets" role="group" aria-label="Presets">
+          <span class="mono">Presets</span>
+          <button data-preset="mixed">Mixed</button>
+          <button data-preset="timestamps">Timestamps</button>
+          <button data-preset="base64">Base64</button>
+          <button data-preset="agents">User-Agents</button>
+          <button data-preset="refusals">Refusals</button>
+        </div>
+        <p class="privacy">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 20 20">
+            <rect x="4" y="8" width="12" height="10" rx="1" />
+            <path d="M6.5 8V5.5a3.5 3.5 0 0 1 7 0V8M10 12v2" />
+          </svg>
+          Runs locally in this tab
+        </p>
+      </div>
 
-      <section class="card" aria-labelledby="temporal-heading">
-        <div class="card-head">
-          <h2 id="temporal-heading">Timestamp</h2>
-          <div class="presets" role="group" aria-label="Timestamp presets">
-            <button type="button" class="preset" data-temporal-preset="filetime">Windows FILETIME</button>
-            <button type="button" class="preset" data-temporal-preset="rfc3339">RFC 3339</button>
-            <button type="button" class="preset" data-temporal-preset="webkit">WebKit</button>
-            <button type="button" class="preset" data-temporal-preset="dst-gap">DST gap (refused)</button>
+      <div class="workbench">
+        <section aria-labelledby="input-title">
+          <div class="section-head">
+            <h2 id="input-title"><label for="input">Input</label></h2>
+            <button id="undo" hidden>Undo</button>
+            <button id="clear">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m4 4 12 12M16 4 4 16" /></svg>
+              Clear
+            </button>
           </div>
-        </div>
-        <div class="row">
-          <label for="temporal-family">Format</label>
-          <select id="temporal-family">
-            <option value="auto">Auto (RFC 3339 / Unix / Log)</option>
-            <option value="rfc3339_instant">RFC 3339 instant</option>
-            <option value="explicit_unix_epoch">Unix epoch</option>
-            <option value="filetime">Windows FILETIME (100ns since 1601)</option>
-            <option value="webkit">WebKit / Chromium (100ns since 1601)</option>
-            <option value="hfs_plus">HFS+ (seconds since 1904)</option>
-            <option value="gregorian">Gregorian (seconds since 0001)</option>
-            <option value="log_timestamp">Log timestamp</option>
-          </select>
-          <label for="temporal-zone">Display zone</label>
-          <input id="temporal-zone" type="text" value="UTC" spellcheck="false" autocomplete="off" />
-        </div>
-        <label class="sr-only" for="temporal-input">Timestamp value</label>
-        <textarea id="temporal-input" rows="2" placeholder="133500000000000000 or 2024-07-01T12:00:00Z" spellcheck="false"></textarea>
-        <pre id="temporal-output" class="output" aria-live="polite">Enter a timestamp above.</pre>
-      </section>
-
-      <section class="card" aria-labelledby="base64-heading">
-        <div class="card-head">
-          <h2 id="base64-heading">Base64</h2>
-          <div class="presets" role="group" aria-label="Base64 presets">
-            <button type="button" class="preset" data-base64-preset="powershell">PowerShell command</button>
-            <button type="button" class="preset" data-base64-preset="low-plausibility">Low plausibility</button>
-            <button type="button" class="preset" data-base64-preset="bad-padding">Malformed padding</button>
+          <div class="editor">
+            <div id="gutter" aria-hidden="true" translate="no"></div>
+            <textarea id="input" name="artifacts" aria-describedby="instructions limit" autocomplete="off" spellcheck="false"
+              autocorrect="off" autocapitalize="off" translate="no" placeholder="Paste an artifact, e.g. sqlmap/1.9.10…"></textarea>
           </div>
-        </div>
-        <label class="sr-only" for="base64-input">Base64 string</label>
-        <textarea id="base64-input" rows="2" placeholder="cG93ZXJzaGVsbC5leGUgLU5vUHJvZmlsZSAtQ29tbWFuZCB3aG9hbWk=" spellcheck="false"></textarea>
-        <pre id="base64-output" class="output" aria-live="polite">Enter a Base64 or Base64url string above.</pre>
-      </section>
-
-      <section class="card" aria-labelledby="ua-heading">
-        <div class="card-head">
-          <h2 id="ua-heading">User-Agent</h2>
-          <div class="presets" role="group" aria-label="User-Agent presets">
-            <button type="button" class="preset" data-ua-preset="sqlmap">sqlmap</button>
-            <button type="button" class="preset" data-ua-preset="nuclei">Nuclei</button>
-            <button type="button" class="preset" data-ua-preset="firefox">Firefox</button>
+          <div class="options">
+            <label>Format
+              <select id="format" name="format" autocomplete="off">
+                <option value="auto">Auto-detect</option>
+                <optgroup label="Timestamps">
+                  <option value="rfc3339">RFC 3339</option>
+                  <option value="log">Log timestamp</option>
+                  <option value="unix">Unix epoch</option>
+                  <option value="filetime">Windows FILETIME</option>
+                  <option value="webkit">WebKit</option>
+                  <option value="hfs_plus">HFS+</option>
+                  <option value="gregorian">Gregorian</option>
+                </optgroup>
+                <option value="base64">Base64</option>
+                <option value="ua">User-Agent</option>
+              </select>
+            </label>
+            <label>Time zone
+              <input id="zone" name="zone" type="text" value="UTC" placeholder="UTC…" autocomplete="off"
+                autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="zone-help" />
+            </label>
           </div>
-        </div>
-        <label class="sr-only" for="ua-input">User-Agent string</label>
-        <textarea id="ua-input" rows="2" placeholder="sqlmap/1.9.10" spellcheck="false"></textarea>
-        <pre id="ua-output" class="output" aria-live="polite">Enter a User-Agent string above.</pre>
-      </section>
+          <p id="zone-help" class="sr">Use an IANA time zone for display and logs without an offset.</p>
+          <p id="limit" class="sr"></p>
+        </section>
+        <section aria-labelledby="results-title">
+          <div class="section-head">
+            <h2 id="results-title">Results<sup id="count"></sup></h2>
+            <button id="copy">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 20 20">
+                <rect x="7" y="7" width="10" height="11" rx="1" />
+                <path d="M12 5V2H3v11h2" />
+              </svg>
+              <span>Copy all</span>
+            </button>
+          </div>
+          <p id="status" class="sr" role="status"></p>
+          <div id="results" translate="no"></div>
+        </section>
+      </div>
     </main>
-    <script type="module" src="./app.js"></script>
   </body>
 </html>

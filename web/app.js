@@ -1,226 +1,176 @@
-import {
-  decodeBase64,
-  parseAmbientTemporalCandidate,
-  parseTemporalCandidate,
-  parseUserAgent,
-  presentTemporal,
-  recognizeBase64Text,
-} from "./lib/index.js";
+import { LOCAL_TOOL_LIMITS } from "./lib/common.js";
+import { parseLine } from "./parse.js";
 
-const temporalFamily = document.getElementById("temporal-family");
-const temporalZone = document.getElementById("temporal-zone");
-const temporalInput = document.getElementById("temporal-input");
-const temporalOutput = document.getElementById("temporal-output");
+const input = document.querySelector("#input");
+const format = document.querySelector("#format");
+const zone = document.querySelector("#zone");
+const gutter = document.querySelector("#gutter");
+const results = document.querySelector("#results");
+const count = document.querySelector("#count");
+const status = document.querySelector("#status");
+const clear = document.querySelector("#clear");
+const undo = document.querySelector("#undo");
+const copy = document.querySelector("#copy");
+const presets = document.querySelectorAll("[data-preset]");
 
-const base64Input = document.getElementById("base64-input");
-const base64Output = document.getElementById("base64-output");
-
-const uaInput = document.getElementById("ua-input");
-const uaOutput = document.getElementById("ua-output");
-
-const TEMPORAL_PRESETS = {
-  filetime: { family: "filetime", zone: "UTC", value: "133500000000000000" },
-  rfc3339: { family: "rfc3339_instant", zone: "UTC", value: "2024-07-01T12:00:00Z" },
-  webkit: { family: "webkit", zone: "UTC", value: "133500000000000000" },
-  "dst-gap": { family: "log_timestamp", zone: "America/New_York", value: "2024-03-10 02:30:00" },
+const samples = {
+  mixed: [
+    "133500000000000000",
+    "2024-01-17T16:20:03-05:00",
+    "R2V0LVdpbkV2ZW50IC1Mb2dOYW1lIFNlY3VyaXR5",
+    "sqlmap/1.9.10",
+  ],
+  timestamps: [
+    "FILETIME: 133500000000000000",
+    "Unix: 1705526400000",
+    "WebKit: 133500000000000000",
+    "HFS+: 3788371200",
+    "Gregorian: 63841123200",
+    "2024-01-17T16:20:00-05:00",
+    "17/Jan/2024:21:20:00 +0000",
+  ],
+  base64: [
+    "cG93ZXJzaGVsbC5leGUgLU5vUHJvZmlsZSAtQ29tbWFuZCB3aG9hbWk=",
+    "QWJjMTIzNDU=",
+    "YWJj=",
+  ],
+  agents: [
+    "sqlmap/1.9.10",
+    "Nuclei/3.4.0 (github.com/projectdiscovery/nuclei)",
+    "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+  ],
+  refusals: ["2024-03-10 02:30:00", "YWJj=", "sqlmap/1.9.10 curl/7.68.0"],
 };
 
-const BASE64_PRESETS = {
-  powershell: "cG93ZXJzaGVsbC5leGUgLU5vUHJvZmlsZSAtQ29tbWFuZCB3aG9hbWk=",
-  "low-plausibility": "QWJjMTIzNDU=",
-  "bad-padding": "YWJj=",
-};
+const maxLines = 100;
+const limit = document.querySelector("#limit");
+limit.textContent = `Use up to ${maxLines} lines and ${LOCAL_TOOL_LIMITS.inputBytes / 1024} KiB per batch.`;
+let previous;
+let active;
+let clipboardText;
+let feedbackTimer;
 
-// Split scheme so scripts/lint.mjs continues blocking literal external URLs in web/.
-const UA_PRESETS = {
-  sqlmap: `sqlmap/1.9.10 (${"https"}://example.com)`,
-  nuclei: "Nuclei/3.4.0 (github.com/projectdiscovery/nuclei)",
-  firefox: "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
-};
+function node(tag, text, className) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
 
-function setActivePreset(attribute, activeKey) {
-  for (const button of document.querySelectorAll(`[${attribute}]`)) {
-    button.setAttribute("aria-pressed", button.getAttribute(attribute) === activeKey ? "true" : "false");
+function resultRow(number, text, result) {
+  const row = node("details");
+  if (result.issue) row.className = "issue";
+  const summary = node("summary");
+  const label = node("span", undefined, "mono");
+  label.append(node("span", number), result.label);
+  summary.append(label, node("strong", result.value));
+  const fields = node("dl");
+  for (const [key, value] of Object.entries({ Input: text, ...result.details })) {
+    fields.append(node("dt", key), node("dd", typeof value === "object" ? JSON.stringify(value, null, 2) : value));
   }
+  row.append(summary, fields);
+  return row;
 }
 
-function setOutput(element, text) {
-  if (element) element.textContent = text;
-}
+function render(preset) {
+  active = preset;
+  for (const button of presets) button.setAttribute("aria-pressed", String(button.dataset.preset === active));
+  undo.hidden = !previous;
+  clear.disabled = !input.value;
+  zone.disabled = format.value === "base64" || format.value === "ua";
+  clearTimeout(feedbackTimer);
+  copy.querySelector("span").textContent = "Copy all";
 
-function nowEpochNanoseconds() {
-  return BigInt(Date.now()) * 1_000_000n;
-}
-
-function formatTemporal(raw) {
-  const text = raw.trim();
-  if (!text) return "Enter a timestamp above.";
-  const family = temporalFamily?.value ?? "auto";
-  const zoneInput = (temporalZone?.value ?? "UTC").trim() || "UTC";
-  const referenceEpochNanoseconds = nowEpochNanoseconds();
-  const context = { sourceZone: zoneInput, referenceEpochNanoseconds };
-
-  let parsed;
-  if (family === "filetime" || family === "webkit" || family === "hfs_plus" || family === "gregorian") {
-    parsed = parseAmbientTemporalCandidate({
-      family: "explicit_unix_epoch",
-      text,
-      epochOrigin: family,
-    });
-  } else if (family === "rfc3339_instant") {
-    parsed = parseTemporalCandidate({ family: "rfc3339_instant", text });
-  } else if (family === "explicit_unix_epoch") {
-    parsed = parseTemporalCandidate({ family: "explicit_unix_epoch", text });
-  } else if (family === "log_timestamp") {
-    parsed = parseTemporalCandidate({ family: "log_timestamp", text, context });
-  } else {
-    parsed = parseTemporalCandidate({ family: "rfc3339_instant", text });
-    if (parsed.status === "refused") {
-      parsed = parseTemporalCandidate({ family: "explicit_unix_epoch", text });
+  const raw = input.value;
+  const lines = raw.length <= LOCAL_TOOL_LIMITS.inputBytes ? raw.split("\n", maxLines + 1) : [];
+  const overLimit = !lines.length || lines.length > maxLines ||
+    new TextEncoder().encode(raw).length > LOCAL_TOOL_LIMITS.inputBytes;
+  const sourceZone = zone.value.trim() || "UTC";
+  const context = {
+    sourceZone: sourceZone.toUpperCase() === "UTC" ? "UTC" : sourceZone,
+    referenceEpochNanoseconds: BigInt(Date.now()) * 1_000_000n,
+  };
+  const numbers = document.createDocumentFragment();
+  const rows = document.createDocumentFragment();
+  const output = [];
+  let issues = 0;
+  if (!overLimit) {
+    for (const [index, line] of lines.entries()) {
+      const number = String(index + 1).padStart(2, "0");
+      // Mirror wrapping so a long string keeps its original line number.
+      const marker = node("div", line || " ");
+      marker.dataset.line = number;
+      numbers.append(marker);
+      const text = line.trim();
+      if (!text) continue;
+      const result = parseLine(text, format.value, context);
+      if (result.issue) issues++;
+      rows.append(resultRow(number, text, result));
+      output.push(`${number}\t${result.label}\t${result.value}`);
     }
-    if (parsed.status === "refused") {
-      parsed = parseTemporalCandidate({ family: "log_timestamp", text, context });
-    }
   }
-
-  if (parsed.status === "refused") {
-    return `Refused (${parsed.family}): ${parsed.reason}`;
-  }
-
-  const profile =
-    zoneInput.toUpperCase() === "UTC"
-      ? { zone: "utc", format: "iso_8601" }
-      : { zone: "browser_local", format: "iso_8601" };
-
-  const presented = presentTemporal(parsed.value, {
-    profile,
-    ...(profile.zone === "browser_local" ? { browserZone: zoneInput } : {}),
-    referenceEpochNanoseconds,
-  });
-
-  if (presented.status === "refused") {
-    return `Presentation refused: ${presented.reason}`;
-  }
-
-  const lines = [
-    `Absolute: ${presented.absolute.text}`,
-    `Relative: ${presented.relative.text}`,
-    `Family:   ${presented.source.family}`,
-    `Epoch ns: ${parsed.value.kind === "instant" ? parsed.value.epochNanoseconds.toString() : "n/a"}`,
-  ];
-  if ("epochOrigin" in presented.source && presented.source.epochOrigin) {
-    lines.push(`Origin:   ${presented.source.epochOrigin}`);
-  }
-  if ("epochUnit" in presented.source) {
-    lines.push(`Unit:     ${presented.source.epochUnit}`);
-  }
-  if ("assumptions" in presented.source && presented.source.assumptions.length > 0) {
-    lines.push(`Assumed:  ${presented.source.assumptions.join(", ")}`);
-  }
-  return lines.join("\n");
+  gutter.replaceChildren(numbers);
+  gutter.scrollTop = input.scrollTop;
+  const total = output.length;
+  const message = overLimit ? limit.textContent : "Paste an artifact or choose a preset.";
+  input.setAttribute("aria-invalid", String(overLimit));
+  if (!total) rows.append(node("p", message));
+  results.replaceChildren(rows);
+  count.textContent = total;
+  status.textContent = total ? `${total} results, ${issues} refused.` : message;
+  clipboardText = output.join("\n");
+  copy.disabled = !total;
 }
 
-function formatBase64(raw) {
-  const text = raw.trim();
-  if (!text) return "Enter a Base64 or Base64url string above.";
-  const explicit = decodeBase64(text);
-  const ambient = recognizeBase64Text(text);
-  if (!explicit.ok) {
-    return `Refused: ${explicit.error}\nAmbient admission: false`;
-  }
-  return [
-    `Decoded:           ${explicit.output}`,
-    `Ambient admission: ${ambient !== null ? "true (canonical + plausible/structured)" : "false (low plausibility or non-canonical)"}`,
-  ].join("\n");
+function load(preset) {
+  input.value = preset ? samples[preset].join("\n") : "";
+  format.value = preset === "base64" ? "base64" : preset === "agents" ? "ua" : "auto";
+  zone.value = preset === "refusals" ? "America/New_York" : "UTC";
+  render(preset);
 }
 
-function formatUserAgent(raw) {
-  const text = raw.trim();
-  if (!text) return "Enter a User-Agent string above.";
-  const result = parseUserAgent(text);
-  return JSON.stringify(result, null, 2);
+function remember() {
+  if (input.value && !active) previous = { text: input.value, format: format.value, zone: zone.value };
 }
 
-function updateTemporal() {
-  setOutput(temporalOutput, formatTemporal(temporalInput?.value ?? ""));
-}
-
-function updateBase64() {
-  setOutput(base64Output, formatBase64(base64Input?.value ?? ""));
-}
-
-function updateUserAgent() {
-  setOutput(uaOutput, formatUserAgent(uaInput?.value ?? ""));
-}
-
-function applyTemporalPreset(key) {
-  const preset = TEMPORAL_PRESETS[key];
-  if (!preset) return;
-  if (temporalFamily) temporalFamily.value = preset.family;
-  if (temporalZone) temporalZone.value = preset.zone;
-  if (temporalInput) temporalInput.value = preset.value;
-  setActivePreset("data-temporal-preset", key);
-  updateTemporal();
-}
-
-function applyBase64Preset(key) {
-  const value = BASE64_PRESETS[key];
-  if (value === undefined) return;
-  if (base64Input) base64Input.value = value;
-  setActivePreset("data-base64-preset", key);
-  updateBase64();
-}
-
-function applyUaPreset(key) {
-  const value = UA_PRESETS[key];
-  if (value === undefined) return;
-  if (uaInput) uaInput.value = value;
-  setActivePreset("data-ua-preset", key);
-  updateUserAgent();
-}
-
-for (const button of document.querySelectorAll("[data-temporal-preset]")) {
+for (const button of presets) {
   button.addEventListener("click", () => {
-    const key = button.getAttribute("data-temporal-preset");
-    if (key) applyTemporalPreset(key);
+    remember();
+    load(button.dataset.preset);
   });
 }
-
-for (const button of document.querySelectorAll("[data-base64-preset]")) {
-  button.addEventListener("click", () => {
-    const key = button.getAttribute("data-base64-preset");
-    if (key) applyBase64Preset(key);
+for (const field of [input, format, zone]) {
+  field.addEventListener("input", () => {
+    previous = undefined;
+    render();
   });
 }
+input.addEventListener("scroll", () => { gutter.scrollTop = input.scrollTop; });
+clear.addEventListener("click", () => {
+  remember();
+  load();
+  input.focus();
+});
+undo.addEventListener("click", () => {
+  input.value = previous.text;
+  format.value = previous.format;
+  zone.value = previous.zone;
+  previous = undefined;
+  render();
+  input.focus();
+});
+copy.addEventListener("click", async () => {
+  const label = copy.querySelector("span");
+  try {
+    await navigator.clipboard.writeText(clipboardText);
+    label.textContent = "Copied";
+    status.textContent = "Results copied.";
+  } catch {
+    label.textContent = "Copy failed";
+    status.textContent = "Clipboard unavailable. Select the results and copy manually.";
+  }
+  clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => { label.textContent = "Copy all"; }, 2000);
+});
 
-for (const button of document.querySelectorAll("[data-ua-preset]")) {
-  button.addEventListener("click", () => {
-    const key = button.getAttribute("data-ua-preset");
-    if (key) applyUaPreset(key);
-  });
-}
-
-temporalFamily?.addEventListener("change", () => {
-  setActivePreset("data-temporal-preset", null);
-  updateTemporal();
-});
-temporalZone?.addEventListener("input", () => {
-  setActivePreset("data-temporal-preset", null);
-  updateTemporal();
-});
-temporalInput?.addEventListener("input", () => {
-  setActivePreset("data-temporal-preset", null);
-  updateTemporal();
-});
-base64Input?.addEventListener("input", () => {
-  setActivePreset("data-base64-preset", null);
-  updateBase64();
-});
-uaInput?.addEventListener("input", () => {
-  setActivePreset("data-ua-preset", null);
-  updateUserAgent();
-});
-
-applyTemporalPreset("filetime");
-applyBase64Preset("powershell");
-applyUaPreset("sqlmap");
+load("mixed");
