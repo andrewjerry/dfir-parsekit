@@ -1,6 +1,6 @@
 {
   "name": "dfir-parsekit",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Zero-dependency DFIR timestamp, conservative Base64, and security User-Agent parsing toolkit.",
   "license": "Apache-2.0",
   "type": "module",
