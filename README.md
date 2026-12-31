@@ -50,7 +50,7 @@ Output from `npm run quickstart`:
 }
 ```
 
-A self-contained static browser utility lives in `web/`. Run `npm run build:web` to emit it to `dist-web/` with zero external requests.
+Try the [live browser demo](https://andrewjerry.github.io/dfir-parsekit/) (runs locally in your tab with zero external requests). The source lives in `web/`; run `npm run build:web` to emit it to `dist-web/`.
 
 ## What It Parses
 

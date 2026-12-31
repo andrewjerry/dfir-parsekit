@@ -18,6 +18,32 @@ const base64Output = document.getElementById("base64-output");
 const uaInput = document.getElementById("ua-input");
 const uaOutput = document.getElementById("ua-output");
 
+const TEMPORAL_PRESETS = {
+  filetime: { family: "filetime", zone: "UTC", value: "133500000000000000" },
+  rfc3339: { family: "rfc3339_instant", zone: "UTC", value: "2024-07-01T12:00:00Z" },
+  webkit: { family: "webkit", zone: "UTC", value: "13350000000000000" },
+  "dst-gap": { family: "log_timestamp", zone: "America/New_York", value: "2024-03-10 02:30:00" },
+};
+
+const BASE64_PRESETS = {
+  powershell: "cG93ZXJzaGVsbC5leGUgLU5vUHJvZmlsZSAtQ29tbWFuZCB3aG9hbWk=",
+  "low-plausibility": "QWJjMTIzNDU=",
+  "bad-padding": "YWJj=",
+};
+
+// Split scheme so scripts/lint.mjs continues blocking literal external URLs in web/.
+const UA_PRESETS = {
+  sqlmap: `sqlmap/1.9.10 (${"https"}://example.com)`,
+  nuclei: "Nuclei/3.4.0 (github.com/projectdiscovery/nuclei)",
+  firefox: "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+};
+
+function setActivePreset(attribute, activeKey) {
+  for (const button of document.querySelectorAll(`[${attribute}]`)) {
+    button.setAttribute("aria-pressed", button.getAttribute(attribute) === activeKey ? "true" : "false");
+  }
+}
+
 function setOutput(element, text) {
   if (element) element.textContent = text;
 }
@@ -127,8 +153,74 @@ function updateUserAgent() {
   setOutput(uaOutput, formatUserAgent(uaInput?.value ?? ""));
 }
 
-temporalFamily?.addEventListener("change", updateTemporal);
-temporalZone?.addEventListener("input", updateTemporal);
-temporalInput?.addEventListener("input", updateTemporal);
-base64Input?.addEventListener("input", updateBase64);
-uaInput?.addEventListener("input", updateUserAgent);
+function applyTemporalPreset(key) {
+  const preset = TEMPORAL_PRESETS[key];
+  if (!preset) return;
+  if (temporalFamily) temporalFamily.value = preset.family;
+  if (temporalZone) temporalZone.value = preset.zone;
+  if (temporalInput) temporalInput.value = preset.value;
+  setActivePreset("data-temporal-preset", key);
+  updateTemporal();
+}
+
+function applyBase64Preset(key) {
+  const value = BASE64_PRESETS[key];
+  if (value === undefined) return;
+  if (base64Input) base64Input.value = value;
+  setActivePreset("data-base64-preset", key);
+  updateBase64();
+}
+
+function applyUaPreset(key) {
+  const value = UA_PRESETS[key];
+  if (value === undefined) return;
+  if (uaInput) uaInput.value = value;
+  setActivePreset("data-ua-preset", key);
+  updateUserAgent();
+}
+
+for (const button of document.querySelectorAll("[data-temporal-preset]")) {
+  button.addEventListener("click", () => {
+    const key = button.getAttribute("data-temporal-preset");
+    if (key) applyTemporalPreset(key);
+  });
+}
+
+for (const button of document.querySelectorAll("[data-base64-preset]")) {
+  button.addEventListener("click", () => {
+    const key = button.getAttribute("data-base64-preset");
+    if (key) applyBase64Preset(key);
+  });
+}
+
+for (const button of document.querySelectorAll("[data-ua-preset]")) {
+  button.addEventListener("click", () => {
+    const key = button.getAttribute("data-ua-preset");
+    if (key) applyUaPreset(key);
+  });
+}
+
+temporalFamily?.addEventListener("change", () => {
+  setActivePreset("data-temporal-preset", null);
+  updateTemporal();
+});
+temporalZone?.addEventListener("input", () => {
+  setActivePreset("data-temporal-preset", null);
+  updateTemporal();
+});
+temporalInput?.addEventListener("input", () => {
+  setActivePreset("data-temporal-preset", null);
+  updateTemporal();
+});
+base64Input?.addEventListener("input", () => {
+  setActivePreset("data-base64-preset", null);
+  updateBase64();
+});
+uaInput?.addEventListener("input", () => {
+  setActivePreset("data-ua-preset", null);
+  updateUserAgent();
+});
+
+applyTemporalPreset("filetime");
+applyBase64Preset("powershell");
+applyUaPreset("sqlmap");

@@ -18,7 +18,15 @@
       </header>
 
       <section class="card" aria-labelledby="temporal-heading">
-        <h2 id="temporal-heading">Timestamp</h2>
+        <div class="card-head">
+          <h2 id="temporal-heading">Timestamp</h2>
+          <div class="presets" role="group" aria-label="Timestamp presets">
+            <button type="button" class="preset" data-temporal-preset="filetime">Windows FILETIME</button>
+            <button type="button" class="preset" data-temporal-preset="rfc3339">RFC 3339</button>
+            <button type="button" class="preset" data-temporal-preset="webkit">WebKit</button>
+            <button type="button" class="preset" data-temporal-preset="dst-gap">DST gap (refused)</button>
+          </div>
+        </div>
         <div class="row">
           <label for="temporal-family">Format</label>
           <select id="temporal-family">
@@ -40,14 +48,28 @@
       </section>
 
       <section class="card" aria-labelledby="base64-heading">
-        <h2 id="base64-heading">Base64</h2>
+        <div class="card-head">
+          <h2 id="base64-heading">Base64</h2>
+          <div class="presets" role="group" aria-label="Base64 presets">
+            <button type="button" class="preset" data-base64-preset="powershell">PowerShell command</button>
+            <button type="button" class="preset" data-base64-preset="low-plausibility">Low plausibility</button>
+            <button type="button" class="preset" data-base64-preset="bad-padding">Malformed padding</button>
+          </div>
+        </div>
         <label class="sr-only" for="base64-input">Base64 string</label>
         <textarea id="base64-input" rows="2" placeholder="cG93ZXJzaGVsbC5leGUgLU5vUHJvZmlsZSAtQ29tbWFuZCB3aG9hbWk=" spellcheck="false"></textarea>
         <pre id="base64-output" class="output" aria-live="polite">Enter a Base64 or Base64url string above.</pre>
       </section>
 
       <section class="card" aria-labelledby="ua-heading">
-        <h2 id="ua-heading">User-Agent</h2>
+        <div class="card-head">
+          <h2 id="ua-heading">User-Agent</h2>
+          <div class="presets" role="group" aria-label="User-Agent presets">
+            <button type="button" class="preset" data-ua-preset="sqlmap">sqlmap</button>
+            <button type="button" class="preset" data-ua-preset="nuclei">Nuclei</button>
+            <button type="button" class="preset" data-ua-preset="firefox">Firefox</button>
+          </div>
+        </div>
         <label class="sr-only" for="ua-input">User-Agent string</label>
         <textarea id="ua-input" rows="2" placeholder="sqlmap/1.9.10" spellcheck="false"></textarea>
         <pre id="ua-output" class="output" aria-live="polite">Enter a User-Agent string above.</pre>
