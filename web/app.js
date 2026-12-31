@@ -21,7 +21,7 @@ const uaOutput = document.getElementById("ua-output");
 const TEMPORAL_PRESETS = {
   filetime: { family: "filetime", zone: "UTC", value: "133500000000000000" },
   rfc3339: { family: "rfc3339_instant", zone: "UTC", value: "2024-07-01T12:00:00Z" },
-  webkit: { family: "webkit", zone: "UTC", value: "13350000000000000" },
+  webkit: { family: "webkit", zone: "UTC", value: "133500000000000000" },
   "dst-gap": { family: "log_timestamp", zone: "America/New_York", value: "2024-03-10 02:30:00" },
 };
 
