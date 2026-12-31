@@ -66,6 +66,10 @@ All inputs and context must be supplied explicitly. Host clocks, browser timezon
 - **Bounded inputs:** Enforces strict input byte limits (64 KiB local tools, 16 KiB ambient Base64 and User-Agent inputs, 64 product tokens) to avoid unbounded memory or regex work on untrusted log text.
 - **Subpath tree-shaking:** Exports `.`, `./temporal`, `./base64`, and `./user-agent` with `"sideEffects": false` so browser bundles only pull in the modules they use.
 
+## Related
+
+- [`ioc-scan`](https://github.com/andrewjerry/ioc-scan): strict IOC observable extraction, refanging, and false-positive suppression.
+
 ## Status
 
 Pre-1.0 (`v0.x`). APIs may change before `v1.0`.
